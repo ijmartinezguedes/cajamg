@@ -1080,8 +1080,16 @@ async function sbFetch(path, options={}) {
 const sb = {
   async getAll(table, columns='*') {
     const orderCol = table === 'proveedores' ? 'nombre' : table === 'movimientos' ? 'fecha' : 'created_at';
-    const limit = table === 'movimientos' ? '&limit=1000' : '';
-    return sbFetch(`${table}?select=${columns}&order=${orderCol}.asc${limit}`);
+    // Trae TODOS los registros en tandas de 1000 (Supabase devuelve máx. 1000 por pedido)
+    const PAGE = 1000;
+    let todos = [], offset = 0;
+    while (true) {
+      const lote = await sbFetch(`${table}?select=${columns}&order=${orderCol}.asc,id.asc&limit=${PAGE}&offset=${offset}`);
+      todos = todos.concat(lote);
+      if (lote.length < PAGE) break;
+      offset += PAGE;
+    }
+    return todos;
   },
   async upsert(table, data) {
     return sbFetch(table, {
