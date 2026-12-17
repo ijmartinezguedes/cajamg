@@ -506,6 +506,9 @@ body{display:flex;min-height:100vh}
     <button class="sidebar-nav-btn" onclick="showTab(&#39;conciliacion&#39;, this)">
       <span class="nav-icon">🔄</span> Conciliación
     </button>
+    <button class="sidebar-nav-btn" onclick="location.href='cargas.html'">
+      <span class="nav-icon">🚢</span> Cargas
+    </button>
   </nav>
   <div class="sidebar-export">
     <button class="btn-export" onclick="exportarExcel()">⬇ Exportar Excel</button>
@@ -2942,7 +2945,8 @@ setInterval(updateClock,60000);
 document.getElementById('delModal').addEventListener('click',e=>{if(e.target.id==='delModal')closeDelModal();});
 
 // ─── BOOT ─────────────────────────────────────────────────────────────────────
-loadData();
+// Si se entra desde otro módulo (ej. index.html#historial), abre esa pestaña
+loadData().then(() => { const t = location.hash.slice(1); if(['historial','pendientes','cuentas','conciliacion'].includes(t)) showTab2(t); });
 checkWeeklyBackup();
 updateApiKeyStatus();
 </script>
