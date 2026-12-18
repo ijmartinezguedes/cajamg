@@ -176,18 +176,22 @@ if (!resp.ok) {
   }
 }
 
+// La tabla pendientes solo se abre con usuario y contraseña. Este proceso
+// usa dos funciones de la base pensadas solo para él (ver seguridad.sql).
 async function existePendienteSimilar(acreedor, monto) {
-  const url = `${SB_URL}/rest/v1/pendientes?select=id&acreedor=ilike.${encodeURIComponent(acreedor)}&monto=eq.${monto}&limit=1`;
-  const res = await fetch(url, { headers: sbHeaders() });
-  const rows = await res.json().catch(() => []);
-  return Array.isArray(rows) && rows.length > 0;
+  const res = await fetch(`${SB_URL}/rest/v1/rpc/mail_pendiente_existe`, {
+    method: "POST",
+    headers: sbHeaders(),
+    body: JSON.stringify({ p_acreedor: acreedor, p_monto: monto }),
+  });
+  return res.ok && (await res.json().catch(() => false)) === true;
 }
 
 async function crearPendiente(row) {
-  const res = await fetch(`${SB_URL}/rest/v1/pendientes`, {
+  const res = await fetch(`${SB_URL}/rest/v1/rpc/mail_crear_pendiente`, {
     method: "POST",
-    headers: sbHeaders({ Prefer: "resolution=merge-duplicates" }),
-    body: JSON.stringify(row),
+    headers: sbHeaders(),
+    body: JSON.stringify({ p_fila: row }),
   });
   if (!res.ok) {
     console.error("Error insertando pendiente:", res.status, await res.text().catch(() => ""));
