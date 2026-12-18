@@ -75,3 +75,4 @@ create policy "acceso cargas_relaciones" on public.cargas_relaciones
 grant select, insert, update, delete on public.cargas, public.cargas_relaciones to anon, authenticated;
 
 notify pgrst, 'reload schema';
+alter table public.cargas add column if not exists deposito text not null default '';
